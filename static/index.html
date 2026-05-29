@@ -1,0 +1,93 @@
+
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <title>TX SQLite K棒看盤</title>
+  <script src="https://unpkg.com/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js"></script>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <h1>台指期 TX</h1>
+    <div id="range" class="muted">載入中...</div>
+
+    <div class="block">
+      <label>商品</label>
+      <select id="symbol"></select>
+    </div>
+
+    <div class="block">
+      <label>交易日</label>
+      <input id="date" type="date" />
+      <div class="dateBtns">
+        <button id="prevDay">上一日</button>
+        <button id="nextDay">下一日</button>
+      </div>
+    </div>
+
+    <div class="block">
+      <label>盤別</label>
+      <select id="session">
+        <option value="day">日盤</option>
+        <option value="night">夜盤</option>
+        <option value="all">全部</option>
+      </select>
+    </div>
+
+    <div class="block">
+      <label>週期</label>
+      <div class="radios">
+        <label><input name="res" value="1" type="radio" checked>1分</label>
+        <label><input name="res" value="3" type="radio">3分</label>
+        <label><input name="res" value="5" type="radio">5分</label>
+        <label><input name="res" value="15" type="radio">15分</label>
+        <label><input name="res" value="30" type="radio">30分</label>
+        <label><input name="res" value="60" type="radio">60分</label>
+      </div>
+    </div>
+
+    <div class="block">
+      <label>均線</label>
+      <label><input id="ma5" type="checkbox" checked>MA5</label>
+      <label><input id="ma20" type="checkbox" checked>MA20</label>
+      <label><input id="ma60" type="checkbox">MA60</label>
+      <label><input id="volumeToggle" type="checkbox" checked>成交量</label>
+    </div>
+
+    <div class="block">
+      <label>顯示根數</label>
+      <input id="visibleRows" type="number" value="300" min="30" max="2000">
+    </div>
+
+    <button id="reload">重新整理資料</button>
+
+    <div class="block">
+      <label>日資訊</label>
+      <div id="daily" class="daily"></div>
+    </div>
+
+    <div id="status" class="status">Ready</div>
+  </aside>
+
+  <main class="main">
+    <div class="chartTitle" id="title">TX K線</div>
+    <div id="chart"></div>
+    <div class="toolbar">
+      <button id="fit">⌂</button>
+      <button id="scrollLeft">⇐</button>
+      <button id="scrollRight">⇒</button>
+      <span id="ohlc"></span>
+    </div>
+    <div class="tableWrap">
+      <table>
+        <thead><tr><th>時間</th><th>開</th><th>高</th><th>低</th><th>收</th><th>量</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </main>
+</div>
+<script src="/static/app.js"></script>
+</body>
+</html>
