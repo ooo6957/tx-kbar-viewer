@@ -1,5 +1,5 @@
 
-let dates=[], payload=null;
+let dates=[], payload=null, barsRequest=0;
 const chartEl=document.getElementById("chart");
 const chart=LightweightCharts.createChart(chartEl,{layout:{background:{color:"#fff"},textColor:"#111"},grid:{vertLines:{color:"#e6e9ef"},horzLines:{color:"#e6e9ef"}},timeScale:{timeVisible:true,secondsVisible:false},crosshair:{mode:LightweightCharts.CrosshairMode.Normal}});
 const candle=chart.addCandlestickSeries({upColor:"#26a69a",downColor:"#ef5350",borderUpColor:"#26a69a",borderDownColor:"#ef5350",wickUpColor:"#26a69a",wickDownColor:"#ef5350"});
@@ -33,12 +33,19 @@ async function loadDates(){
 }
 
 async function loadBars(){
+  const request=++barsRequest;
   setStatus("Loading...");
   const date=document.getElementById("date").value;
-  const url=`/api/bars?symbol=${encodeURIComponent(sym())}&session=${encodeURIComponent(sess())}&date=${encodeURIComponent(date)}&resolution=${encodeURIComponent(res())}`;
-  const resp=await fetch(url);
-  const data=await resp.json();
-  if(!resp.ok||data.error){setStatus(`Error: ${data.error||resp.statusText}`);return}
+  const context={symbol:sym(),session:sess(),date,resolution:res()};
+  document.dispatchEvent(new CustomEvent("trace:loading"));
+  const url=`/api/bars?symbol=${encodeURIComponent(context.symbol)}&session=${encodeURIComponent(context.session)}&date=${encodeURIComponent(date)}&resolution=${encodeURIComponent(context.resolution)}`;
+  let resp,data;
+  try{resp=await fetch(url);data=await resp.json()}catch(e){
+    if(request===barsRequest){setStatus(`Error: ${e.message}`);document.dispatchEvent(new CustomEvent("trace:error"))}
+    return false;
+  }
+  if(request!==barsRequest)return false;
+  if(!resp.ok||data.error){setStatus(`Error: ${data.error||resp.statusText}`);document.dispatchEvent(new CustomEvent("trace:error"));return false}
   payload=data;
   candle.setData(data.bars);
   vol.setData(document.getElementById("volumeToggle").checked?data.volume:[]);
@@ -49,6 +56,8 @@ async function loadBars(){
   renderDaily(data.daily); renderTable(data.table);
   chart.timeScale().fitContent(); applyRows();
   setStatus(`SQLite ${date}，共 ${data.daily?.rows||0} 根`);
+  document.dispatchEvent(new CustomEvent("trace:loaded",{detail:{context,hasBars:data.bars.length>0}}));
+  return true;
 }
 
 function renderDaily(d){
@@ -80,3 +89,4 @@ document.getElementById("scrollRight").onclick=()=>chart.timeScale().scrollToPos
 document.getElementById("visibleRows").onchange=applyRows;
 for(const el of document.querySelectorAll("input[name='res'],#ma5,#ma20,#ma60,#volumeToggle")) el.onchange=loadBars;
 init();
+
