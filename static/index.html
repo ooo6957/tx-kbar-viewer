@@ -62,6 +62,7 @@
     </div>
 
     <button id="reload">重新整理資料</button>
+    <button id="traceToggle" type="button" aria-pressed="false">✎ 描圖</button>
 
     <div class="block">
       <label>日資訊</label>
@@ -72,8 +73,27 @@
   </aside>
 
   <main class="main">
-    <div class="chartTitle" id="title">TX K線</div>
-    <div id="chart"></div>
+    <div class="chartHeader">
+      <div class="chartTitle" id="title">TX K線</div>
+      <div class="recordActions">
+        <button id="traceSave" type="button" disabled>紀錄並匯出</button>
+        <button id="traceHistory" type="button">練習紀錄</button>
+      </div>
+    </div>
+    <div id="chartStage">
+      <div id="chart"></div>
+      <canvas id="traceCanvas" aria-label="K 線描圖畫布"></canvas>
+      <div id="traceTools" class="traceTools" hidden>
+        <button id="tracePen" type="button" aria-pressed="true">畫筆</button>
+        <input id="traceColor" type="color" value="#17212b" aria-label="筆畫顏色" title="筆畫顏色">
+        <select id="traceWidth" aria-label="筆畫粗細"><option value="2">細</option><option value="3" selected>中</option><option value="5">粗</option><option value="8">特粗</option></select>
+        <button id="traceErase" type="button" aria-pressed="false">橡皮擦</button>
+        <button id="traceUndo" type="button" disabled>復原</button>
+        <button id="traceRedo" type="button" disabled>重做</button>
+        <button id="traceClear" type="button" disabled>清除</button>
+        <span id="traceMessage" role="status"></span>
+      </div>
+    </div>
     <div class="toolbar">
       <button id="fit">⌂</button>
       <button id="scrollLeft">⇐</button>
@@ -88,6 +108,13 @@
     </div>
   </main>
 </div>
+<dialog id="traceDialog" class="traceDialog">
+  <div class="traceDialogHeader"><h2>練習紀錄</h2><button id="traceClose" type="button">關閉</button></div>
+  <p>紀錄保存在這個瀏覽器。PNG 只有描圖筆畫，沒有 K 線或格線。</p>
+  <div id="traceRecords"></div>
+</dialog>
 <script src="/static/app.js"></script>
+<script src="/static/trace.js"></script>
 </body>
 </html>
+
