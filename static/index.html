@@ -5,7 +5,21 @@
   <meta charset="utf-8" />
   <title>TX SQLite K棒看盤</title>
   <script src="https://unpkg.com/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js"></script>
-  <link rel="stylesheet" href="/static/style.css" />
+  <link rel="stylesheet" href="/static/style.css?v=trace-2" />
+  <style>
+    /* Keep the drawing layer on the chart even if an older stylesheet is cached. */
+    .main{min-height:0;grid-template-rows:36px minmax(300px,1fr) 44px 170px}
+    .chartHeader{display:flex;align-items:center;justify-content:space-between;min-width:0;padding-right:10px}
+    .recordActions{display:flex;gap:6px;flex-shrink:0}
+    #chartStage{position:relative;min-width:0;min-height:0;overflow:hidden}
+    #chart{position:absolute;inset:0;width:100%;height:100%;min-height:0}
+    #traceCanvas{position:absolute;inset:0 auto auto 0;z-index:3;pointer-events:none;touch-action:none}
+    #traceCanvas.drawing{pointer-events:auto;cursor:crosshair}
+    #traceTools{position:absolute;z-index:4;top:8px;left:8px;display:flex;align-items:center;gap:5px;flex-wrap:wrap;max-width:calc(100% - 80px);padding:6px;background:white;border:1px solid #cbd5e1;border-radius:6px}
+    #traceTools[hidden]{display:none}
+    #traceWidth{width:auto}
+    #traceToggle{width:100%;margin-top:8px}
+  </style>
 </head>
 <body>
 <div class="app">
@@ -113,8 +127,8 @@
   <p>紀錄保存在這個瀏覽器。PNG 只有描圖筆畫，沒有 K 線或格線。</p>
   <div id="traceRecords"></div>
 </dialog>
-<script src="/static/app.js"></script>
-<script src="/static/trace.js"></script>
+<script src="/static/app.js?v=trace-2"></script>
+<script src="/static/trace.js?v=trace-2"></script>
 </body>
 </html>
 

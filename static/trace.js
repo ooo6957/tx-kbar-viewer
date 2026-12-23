@@ -21,6 +21,7 @@
     $("traceToggle").textContent = mode ? "✎ 結束描圖" : "✎ 描圖";
     $("traceTools").hidden = !mode;
     canvas.classList.toggle("drawing",mode && ready);
+    canvas.style.pointerEvents=mode&&ready?"auto":"none";
     $("tracePen").setAttribute("aria-pressed",String(tool==="pen"));
     $("traceErase").setAttribute("aria-pressed",String(tool==="erase"));
     canvas.style.cursor = tool==="erase" ? "cell" : "crosshair";
@@ -36,7 +37,7 @@
   }
   function resize() {
     const w = Math.max(0, Math.round(scale.width()));
-    const h = Math.max(0, Math.round(chartEl.clientHeight - scale.height()));
+    const h = Math.max(0, Math.round(chartEl.clientHeight - (typeof scale.height==="function"?scale.height():26)));
     const d = Math.max(1,window.devicePixelRatio || 1);
     if (w===cssWidth && h===cssHeight && d===ratio) return;
     cssWidth=w; cssHeight=h; ratio=d;
@@ -45,12 +46,17 @@
   }
   function finite(v) { return typeof v==="number" && Number.isFinite(v); }
   function screen(p) {
-    const x=scale.logicalToCoordinate(p.logical), y=candle.priceToCoordinate(p.price);
+    const base=Math.floor(p.logical),fraction=p.logical-base;
+    const x0=scale.logicalToCoordinate(base),x1=scale.logicalToCoordinate(base+1);
+    const x=finite(x0)&&finite(x1)?x0+(x1-x0)*fraction:null, y=candle.priceToCoordinate(p.price);
     return finite(x)&&finite(y)?{x,y}:null;
   }
   function point(x,y) {
-    const logical=scale.coordinateToLogical(x),price=candle.coordinateToPrice(y);
-    return finite(logical)&&finite(price)?{logical,price}:null;
+    const nearest=scale.coordinateToLogical(x),price=candle.coordinateToPrice(y);
+    if(!finite(nearest)||!finite(price))return null;
+    const base=Math.floor(nearest),x0=scale.logicalToCoordinate(base),x1=scale.logicalToCoordinate(base+1);
+    const logical=finite(x0)&&finite(x1)&&x0!==x1?base+(x-x0)/(x1-x0):nearest;
+    return {logical,price};
   }
   function render() {
     resize();
@@ -161,12 +167,15 @@
   });
   document.addEventListener("trace:loading",()=>{finish();ready=false;controls();render();});
   document.addEventListener("trace:error",()=>{ready=false;controls();render();});
-  document.addEventListener("trace:loaded",e=>{
-    context=e.detail.context;
+  function setLoadedView(view){
+    context=view.context;
     const key=keyOf(context);
     if(!drafts.has(key))drafts.set(key,{strokes:[],undo:[],redo:[]});
-    state=drafts.get(key);ready=e.detail.hasBars;controls();render();
-  });
+    state=drafts.get(key);ready=view.hasBars;controls();render();
+  }
+  document.addEventListener("trace:loaded",e=>setLoadedView(e.detail));
+  // The initial HTTP request may finish before this script is downloaded.
+  if(traceLoadedView)setLoadedView(traceLoadedView);
 
   let dbPromise;
   function database(){

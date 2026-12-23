@@ -1,5 +1,5 @@
 
-let dates=[], payload=null, barsRequest=0;
+let dates=[], payload=null, barsRequest=0, traceLoadedView=null;
 const chartEl=document.getElementById("chart");
 const chart=LightweightCharts.createChart(chartEl,{layout:{background:{color:"#fff"},textColor:"#111"},grid:{vertLines:{color:"#e6e9ef"},horzLines:{color:"#e6e9ef"}},timeScale:{timeVisible:true,secondsVisible:false},crosshair:{mode:LightweightCharts.CrosshairMode.Normal}});
 const candle=chart.addCandlestickSeries({upColor:"#26a69a",downColor:"#ef5350",borderUpColor:"#26a69a",borderDownColor:"#ef5350",wickUpColor:"#26a69a",wickDownColor:"#ef5350"});
@@ -37,6 +37,7 @@ async function loadBars(){
   setStatus("Loading...");
   const date=document.getElementById("date").value;
   const context={symbol:sym(),session:sess(),date,resolution:res()};
+  traceLoadedView=null;
   document.dispatchEvent(new CustomEvent("trace:loading"));
   const url=`/api/bars?symbol=${encodeURIComponent(context.symbol)}&session=${encodeURIComponent(context.session)}&date=${encodeURIComponent(date)}&resolution=${encodeURIComponent(context.resolution)}`;
   let resp,data;
@@ -56,7 +57,8 @@ async function loadBars(){
   renderDaily(data.daily); renderTable(data.table);
   chart.timeScale().fitContent(); applyRows();
   setStatus(`SQLite ${date}，共 ${data.daily?.rows||0} 根`);
-  document.dispatchEvent(new CustomEvent("trace:loaded",{detail:{context,hasBars:data.bars.length>0}}));
+  traceLoadedView={context,hasBars:data.bars.length>0};
+  document.dispatchEvent(new CustomEvent("trace:loaded",{detail:traceLoadedView}));
   return true;
 }
 
@@ -74,8 +76,14 @@ function applyRows(){if(!payload||!payload.bars.length)return;const n=Number(doc
 function stepDate(n){if(!dates.length)return;const input=document.getElementById("date");let i=dates.indexOf(input.value);if(i<0)i=dates.length-1;i=Math.max(0,Math.min(dates.length-1,i+n));input.value=dates[i];loadBars()}
 
 chart.subscribeCrosshairMove(p=>{if(!p||!p.time||!p.seriesData){document.getElementById("ohlc").textContent="";return}const b=p.seriesData.get(candle);if(!b)return;const diff=b.close-b.open;const cls=diff>=0?"up":"down";document.getElementById("ohlc").innerHTML=`開 ${fmt(b.open)} 高 ${fmt(b.high)} 低 ${fmt(b.low)} 收 <b class="${cls}">${fmt(b.close)}</b>`});
-window.addEventListener("resize",()=>chart.applyOptions({width:chartEl.clientWidth,height:chartEl.clientHeight}));
-chart.applyOptions({width:chartEl.clientWidth,height:chartEl.clientHeight});
+function resizeChart(){
+  const stage=document.getElementById("chartStage");
+  const width=stage.clientWidth,height=stage.clientHeight;
+  if(width>0&&height>0)chart.resize(width,height);
+}
+window.addEventListener("resize",resizeChart);
+if(typeof ResizeObserver!=="undefined")new ResizeObserver(resizeChart).observe(document.getElementById("chartStage"));
+resizeChart();
 
 document.getElementById("prevDay").onclick=()=>stepDate(-1);
 document.getElementById("nextDay").onclick=()=>stepDate(1);
