@@ -1,2 +1,28 @@
 
 *{box-sizing:border-box}body{margin:0;background:#eee;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft JhengHei",Arial,sans-serif;color:#111;overflow:hidden}.app{height:100vh;display:grid;grid-template-columns:228px 1fr}.side{background:#f1f1f1;border-right:1px solid #ccc;padding:10px;overflow:auto}.side h1{font-size:24px;margin:0 0 6px}.muted{font-size:12px;color:#555;margin-bottom:12px}.block{margin:12px 0;font-size:13px}.block>label:first-child{display:block;font-weight:700;margin-bottom:6px}select,input,button{border:1px solid #bcc3cc;border-radius:3px;background:white;padding:5px 6px;font-size:13px}select,input[type=date],input[type=number],#reload{width:100%}.dateBtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.radios{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}.block label{display:flex;align-items:center;gap:4px;margin:4px 0}.daily{border:1px solid #d4d4d4;background:#fafafa;padding:8px;min-height:96px}.dailyLine{display:grid;grid-template-columns:42px 1fr;gap:6px;margin:4px 0}.up{color:#00897b}.down{color:#d32f2f}.status{font-size:12px;color:#555;margin-top:12px}.main{min-width:0;display:grid;grid-template-rows:36px 1fr 44px 170px;background:white}.chartTitle{font-size:20px;font-weight:800;padding:8px 10px 0}#chart{min-height:300px}.toolbar{height:44px;background:#f6f6f6;border-top:1px solid #ddd;display:flex;align-items:center;gap:12px;padding:8px}.toolbar button{width:34px;background:#fff}.tableWrap{overflow:auto;border-top:1px solid #bbb}table{width:100%;border-collapse:collapse;font-size:12px}th,td{padding:4px 6px;border-bottom:1px solid #eee;text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:center}th{position:sticky;top:0;background:#f8f8f8}
+
+
+/* Tracing is a separate overlay; original chart and toolbar remain intact. */
+.chartHeader{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-right:10px;min-width:0}
+.chartHeader .chartTitle{padding-top:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.recordActions{display:flex;gap:6px;flex-shrink:0}
+#traceToggle{width:100%;margin-top:8px;font-weight:700}
+#traceToggle[aria-pressed=true],.traceTools button[aria-pressed=true]{background:#2563eb;color:white;border-color:#2563eb}
+#chartStage{position:relative;min-width:0;min-height:300px;overflow:hidden}
+#chart{width:100%;height:100%}
+#traceCanvas{position:absolute;top:0;left:0;z-index:3;pointer-events:none;touch-action:none}
+#traceCanvas.drawing{pointer-events:auto;cursor:crosshair}
+.traceTools{position:absolute;z-index:4;top:8px;left:8px;display:flex;align-items:center;gap:5px;flex-wrap:wrap;max-width:calc(100% - 80px);background:#fffffff2;padding:6px;border:1px solid #cbd5e1;border-radius:6px;box-shadow:0 2px 8px #0002}
+.traceTools[hidden]{display:none}
+.traceTools select{width:auto}.traceTools input[type=color]{width:34px;height:30px;padding:2px}
+.traceTools button,.recordActions button,#traceToggle,.traceDialog button{cursor:pointer;min-height:28px}
+button:disabled{opacity:.45;cursor:default}
+#traceMessage{font-size:12px;color:#475569}
+.traceDialog{width:min(680px,94vw);max-height:85vh;overflow:auto;border:1px solid #ccd3dd;border-radius:8px;padding:20px;color:#111}
+.traceDialog::backdrop{background:#0006}
+.traceDialogHeader{display:flex;align-items:center;justify-content:space-between}
+.traceDialog h2{font-size:20px;margin:0}.traceDialog p{font-size:14px;color:#526071}
+.traceRecord{display:grid;grid-template-columns:100px 1fr;gap:12px;padding:12px 0;border-top:1px solid #ddd}
+.traceRecord img{width:100px;height:64px;object-fit:contain;background:#f6f7f9;border:1px solid #ddd}
+.traceRecord small{display:block;color:#555;margin:5px 0}.traceRecord button{margin:3px 4px 0 0}
+@media(max-width:700px){.chartHeader .chartTitle{font-size:15px}.recordActions button{font-size:11px;padding:4px}.chartHeader{gap:3px;padding-right:3px}}
